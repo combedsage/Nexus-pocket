@@ -93,3 +93,12 @@ describe('engine + summary', () => {
     expect(s.sections.find((x) => x.key === 'why')!.text).toMatch(/geen informatie/);
   });
 });
+
+describe('sources.json', () => {
+  it('has unique ids and valid urls for all six categories', async () => {
+    const list = (await import('../src/db/sources.json')).default as { id: string; url: string; category: string }[];
+    expect(new Set(list.map((s) => s.id)).size).toBe(list.length);
+    list.forEach((s) => expect(() => new URL(s.url)).not.toThrow());
+    expect(new Set(list.map((s) => s.category)).size).toBe(6);
+  });
+});

@@ -10,7 +10,7 @@ import { Saved } from './screens/Saved';
 import { Ask } from './screens/Ask';
 import { Settings } from './screens/Settings';
 import { setSetting, useSettings } from './db/settings';
-import { requestPersistence } from './db/db';
+import { requestPersistence, syncDefaultSources } from './db/db';
 import { startScheduler } from './feeds/scheduler';
 import { runUpdate } from './feeds/engine';
 import { isIOS, isStandalone } from './lib/pwa';
@@ -56,7 +56,13 @@ export default function App() {
 
   useEffect(() => { const t = setTimeout(() => setLoaded(true), 250); return () => clearTimeout(t); }, []);
   useEffect(() => { const on = () => setRoute(parseHash()); window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on); }, []);
-  useEffect(() => startScheduler(), []);
+  useEffect(() => {
+    // eerst de standaardbronnen bijwerken naar deze app-versie, dan pas updates plannen
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    syncDefaultSources().catch(() => {}).finally(() => { if (!cancelled) stop = startScheduler(); });
+    return () => { cancelled = true; stop?.(); };
+  }, []);
 
   // Thema
   useEffect(() => {

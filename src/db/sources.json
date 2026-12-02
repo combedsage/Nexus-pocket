@@ -9,8 +9,8 @@
  },
  {
   "id": "esa",
-  "name": "ESA Space News",
-  "url": "https://www.esa.int/rssfeed/Our_Activities/Space_News",
+  "name": "ESA Top News",
+  "url": "https://www.esa.int/rssfeed/TopNews",
   "category": "space",
   "lang": "en",
   "site": "esa.int"
@@ -48,12 +48,12 @@
   "site": "nasaspaceflight.com"
  },
  {
-  "id": "reddit-space",
-  "name": "r/space",
-  "url": "https://www.reddit.com/r/space/top/.rss?t=day",
+  "id": "spaceflightnow",
+  "name": "Spaceflight Now",
+  "url": "https://spaceflightnow.com/feed/",
   "category": "space",
   "lang": "en",
-  "site": "reddit.com"
+  "site": "spaceflightnow.com"
  },
  {
   "id": "ars",
@@ -112,12 +112,12 @@
   "site": "bbc.co.uk"
  },
  {
-  "id": "guardian-world",
-  "name": "The Guardian World",
-  "url": "https://www.theguardian.com/world/rss",
+  "id": "dw-world",
+  "name": "DW World",
+  "url": "https://rss.dw.com/rdf/rss-en-world",
   "category": "world",
   "lang": "en",
-  "site": "theguardian.com"
+  "site": "dw.com"
  },
  {
   "id": "aljazeera",
@@ -184,20 +184,20 @@
   "site": "ontabletop.com"
  },
  {
-  "id": "reddit-minipainting",
-  "name": "r/minipainting",
-  "url": "https://www.reddit.com/r/minipainting/top/.rss?t=day",
+  "id": "taleofpainters",
+  "name": "Tale of Painters",
+  "url": "https://www.tale-of-painters.com/feeds/posts/default",
   "category": "wargaming",
   "lang": "en",
-  "site": "reddit.com"
+  "site": "tale-of-painters.com"
  },
  {
-  "id": "reddit-wh40k",
-  "name": "r/Warhammer40k",
-  "url": "https://www.reddit.com/r/Warhammer40k/top/.rss?t=day",
+  "id": "frontlinegaming",
+  "name": "Frontline Gaming",
+  "url": "https://www.frontlinegaming.org/feed/",
   "category": "wargaming",
   "lang": "en",
-  "site": "reddit.com"
+  "site": "frontlinegaming.org"
  },
  {
   "id": "rps",
