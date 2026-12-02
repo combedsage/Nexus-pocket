@@ -206,6 +206,10 @@ export function Settings() {
         </Row>
       </Group>
 
+      <Group title="Wargaming" footer="Toont in de dagelijkse briefing maximaal één Games Workshop-artikel (Warhammer, 40K, Age of Sigmar…), zodat er ruimte blijft voor Bolt Action, historisch wargaming en verven. In Ontdek kun je bij Wargaming ook ‘Zonder Warhammer’ kiezen.">
+        <Row label="Games Workshop beperken"><Toggle on={s.limitGW} onChange={(v) => set('limitGW', v)} /></Row>
+      </Group>
+
       <SourcesManager />
 
       <Group title="Ophaalroutes (CORS)" footer={<>Volgorde: <b>direct</b> → <b>GitHub-feedspiegel</b> → <b>lokale relay</b> → <b>eigen proxy</b>. De feedspiegel is een geplande GitHub Action die de standaardfeeds ongeveer elk uur ophaalt en naast de app publiceert; GitHub voert geplande taken soms met vertraging uit. Eigen toegevoegde feeds staan niet in de spiegel. Er is geen verplichte externe proxy. De lokale relay bestaat alleen als je de app vanaf je eigen pc serveert (npm run dev of npm run serve:https). Een eigen proxy is optioneel, bijvoorbeeld een gratis Cloudflare Worker uit de map tools/; gebruik <code>{'{url}'}</code> als plaatshouder.</>}>

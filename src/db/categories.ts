@@ -15,7 +15,8 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: 'wargaming', name: 'Wargaming & Miniature Painting', nameNl: 'Wargaming & Miniaturen', emoji: '🎨', color: '#C2410C', order: 4,
-    keywords: ['warhammer', '40k', '40,000', 'age of sigmar', 'kill team', 'horus heresy', 'necromunda', 'blood bowl', 'old world', 'games workshop', 'miniature', 'miniatures', 'mini painting', 'paint', 'painting', 'citadel', 'army painter', 'contrast', 'wargame', 'wargaming', 'tabletop', 'battle report', 'codex', 'battletome', 'bolt action', 'infinity', 'malifaux', 'one page rules', 'terrain', 'kitbash', 'airbrush', 'miniaturen', 'schilderen', 'mantic', 'marvel crisis protocol', 'star wars legion', 'battletech'],
+    keywords: ['warhammer', '40k', '40,000', 'age of sigmar', 'kill team', 'horus heresy', 'necromunda', 'blood bowl', 'old world', 'games workshop', 'miniature', 'miniatures', 'mini painting', 'paint', 'painting', 'citadel', 'army painter', 'contrast', 'wargame', 'wargaming', 'tabletop', 'battle report', 'codex', 'battletome', 'bolt action', 'infinity', 'malifaux', 'one page rules', 'terrain', 'kitbash', 'airbrush', 'miniaturen', 'schilderen', 'mantic', 'marvel crisis protocol', 'star wars legion', 'battletech',
+      'bolt action', 'konflikt', 'warlord games', 'flames of war', 'chain of command', 'sharp practice', 'too fat lardies', 'black powder', 'pike & shotte', 'saga', 'historical wargaming', 'historicals', 'ww2', 'wwii', 'world war ii', '28mm', '15mm', '20mm', 'perry miniatures', 'victrix', 'rubicon models', 'wargames atlantic', 'basing', 'weathering', 'primer', 'varnish', 'brush', 'kwast', 'verf']
   },
   {
     id: 'gaming', name: 'Gaming', nameNl: 'Gaming', emoji: '🎮', color: '#B05CFF', order: 5,
@@ -26,5 +27,12 @@ export const CATEGORIES: Category[] = [
     keywords: ['discovery', 'discovered', 'scientists', 'researchers', 'study', 'fossil', 'archaeolog', 'ancient', 'species', 'dinosaur', 'evolution', 'physics', 'breakthrough', 'genome', 'dna', 'ocean', 'deep sea', 'unearthed', 'mystery', 'ontdekking', 'ontdekt', 'onderzoekers', 'wetenschappers', 'fossiel', 'archeolog', 'soort', 'experiment'],
   },
 ];
+
+/** Herkent Games Workshop-artikelen (om ze in de briefing te beperken). */
+export const GW_KEYWORDS = ['warhammer', '40k', '40,000', 'age of sigmar', 'kill team', 'horus heresy', 'necromunda', 'blood bowl', 'the old world', 'games workshop', 'citadel', 'space marine', 'battletome', 'codex', 'white dwarf', 'warcry', 'middle-earth strategy'];
+export function isGamesWorkshop(text: string): boolean {
+  const t = text.toLowerCase();
+  return GW_KEYWORDS.some((k) => t.includes(k));
+}
 
 export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<Category['id'], Category>;

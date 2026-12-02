@@ -11,6 +11,9 @@ import { Card, Chip, Empty, ScreenHeader } from '../components/ui';
 import { IconBack, IconChevron, IconPlus, IconTrash } from '../components/Icons';
 
 const SUGGESTIONS: { name: string; keywords: string[]; category: CategoryId }[] = [
+  { name: 'Bolt Action', keywords: ['bolt action', 'konflikt', 'warlord games', 'ww2', 'wwii', 'world war ii'], category: 'wargaming' },
+  { name: 'Historisch wargaming', keywords: ['historical', 'historicals', 'flames of war', 'chain of command', 'sharp practice', 'black powder', 'saga', 'too fat lardies', 'napoleonic', 'perry miniatures', 'victrix'], category: 'wargaming' },
+  { name: 'Miniaturen verven', keywords: ['painting', 'paint', 'airbrush', 'wet blending', 'glazing', 'edge highlight', 'contrast', 'weathering', 'basing', 'how to paint', 'schilderen', 'verven'], category: 'wargaming' },
   { name: 'Artemis', keywords: ['artemis', 'sls', 'orion'], category: 'space' },
   { name: 'Starship', keywords: ['starship', 'super heavy'], category: 'space' },
   { name: 'James Webb', keywords: ['james webb', 'jwst', 'webb telescope'], category: 'space' },
@@ -20,7 +23,6 @@ const SUGGESTIONS: { name: string; keywords: string[]; category: CategoryId }[] 
   { name: 'NAVO', keywords: ['nato', 'navo'], category: 'world' },
   { name: 'Warhammer 40K', keywords: ['40k', 'warhammer 40,000', 'warhammer 40000', 'space marine', 'codex'], category: 'wargaming' },
   { name: 'Age of Sigmar', keywords: ['age of sigmar', 'aos', 'battletome'], category: 'wargaming' },
-  { name: 'Verftechnieken', keywords: ['contrast paint', 'airbrush', 'wet blending', 'glazing', 'edge highlight', 'painting guide', 'how to paint'], category: 'wargaming' },
   { name: 'Nintendo', keywords: ['nintendo', 'switch 2', 'zelda', 'mario'], category: 'gaming' },
   { name: 'Archeologie', keywords: ['archaeolog', 'archeolog', 'ancient', 'excavat'], category: 'discoveries' },
 ];

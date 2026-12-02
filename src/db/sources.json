@@ -264,52 +264,12 @@
   "site": "scientias.nl"
  },
  {
-  "id": "warlord-news",
-  "name": "Warlord Games (Bolt Action)",
-  "url": "https://store.warlordgames.com/blogs/news.atom",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "warlordgames.com"
- },
- {
-  "id": "warlord-wp",
-  "name": "Warlord Games",
-  "url": "https://www.warlordgames.com/feed/",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "warlordgames.com"
- },
- {
-  "id": "ontabletop-boltaction",
-  "name": "OnTableTop · Bolt Action",
-  "url": "https://www.ontabletop.com/tag/bolt-action/feed/",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "ontabletop.com"
- },
- {
-  "id": "wargames-illustrated",
-  "name": "Wargames Illustrated",
-  "url": "https://www.wargamesillustrated.net/feed/",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "wargamesillustrated.net"
- },
- {
   "id": "breakthrough-assault",
-  "name": "Breakthrough Assault",
+  "name": "Breakthrough Assault (WW2)",
   "url": "https://breakthroughassault.co.uk/feed/",
   "category": "wargaming",
   "lang": "en",
   "site": "breakthroughassault.co.uk"
- },
- {
-  "id": "toofatlardies",
-  "name": "Too Fat Lardies",
-  "url": "https://toofatlardies.co.uk/feed/",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "toofatlardies.co.uk"
  },
  {
   "id": "wargames-atlantic",
@@ -318,14 +278,6 @@
   "category": "wargaming",
   "lang": "en",
   "site": "wargamesatlantic.com"
- },
- {
-  "id": "wargames-news-terrain",
-  "name": "Wargames News and Terrain",
-  "url": "https://wargamesnewsandterrain.blogspot.com/feeds/posts/default",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "blogspot.com"
  },
  {
   "id": "massive-voodoo",
@@ -337,35 +289,19 @@
  },
  {
   "id": "goonhammer-historicals",
-  "name": "Goonhammer · Historicals",
+  "name": "Goonhammer · Historicals (Bolt Action e.a.)",
   "url": "https://www.goonhammer.com/category/historicals/feed/",
   "category": "wargaming",
   "lang": "en",
   "site": "goonhammer.com"
  },
  {
-  "id": "goonhammer-historical",
-  "name": "Goonhammer · Historical",
-  "url": "https://www.goonhammer.com/category/historical/feed/",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "goonhammer.com"
- },
- {
   "id": "goonhammer-painting",
-  "name": "Goonhammer · Painting",
+  "name": "Goonhammer · Verven",
   "url": "https://www.goonhammer.com/category/painting/feed/",
   "category": "wargaming",
   "lang": "en",
   "site": "goonhammer.com"
- },
- {
-  "id": "bols-historical",
-  "name": "Bell of Lost Souls · Historical",
-  "url": "https://www.belloflostsouls.net/category/historical/feed",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "belloflostsouls.net"
  },
  {
   "id": "tabletop-gaming-mag",

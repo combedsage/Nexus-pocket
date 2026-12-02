@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
-import { CATEGORIES } from '../db/categories';
+import { CATEGORIES, isGamesWorkshop } from '../db/categories';
 import type { CategoryId } from '../db/types';
 import { LargeCard, RowCard } from '../components/ArticleCard';
 import { useApp } from '../components/context';
@@ -16,16 +16,17 @@ export function Discover() {
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [noGW, setNoGW] = useState(false);
   useEffect(() => { if (params.cat) setCat(params.cat as CategoryId); }, [params.cat]);
-  useEffect(() => setLimit(PAGE), [cat, q, unreadOnly]);
+  useEffect(() => setLimit(PAGE), [cat, q, unreadOnly, noGW]);
 
   const articles = useLiveQuery(() => {
     const needle = q.trim().toLowerCase();
     return db.articles.orderBy('publishedAt').reverse()
-      .filter((a) => !a.duplicateOf && (cat === 'all' || a.category === cat) && (!unreadOnly || !a.readAt) &&
+      .filter((a) => !a.duplicateOf && (cat === 'all' || a.category === cat) && (!unreadOnly || !a.readAt) && (!noGW || cat !== 'wargaming' || !isGamesWorkshop(a.title + ' ' + a.description)) &&
         (!needle || a.title.toLowerCase().includes(needle) || a.description.toLowerCase().includes(needle) || a.sourceName.toLowerCase().includes(needle)))
       .limit(limit + 1).toArray();
-  }, [cat, q, limit, unreadOnly]);
+  }, [cat, q, limit, unreadOnly, noGW]);
 
   const list = articles?.slice(0, limit) ?? [];
   return (
@@ -42,6 +43,7 @@ export function Discover() {
           <Chip active={cat === 'all'} onClick={() => setCat('all')}>Alles</Chip>
           {CATEGORIES.map((c) => <Chip key={c.id} active={cat === c.id} color={c.color} onClick={() => setCat(c.id)}>{c.emoji} {c.nameNl}</Chip>)}
           <Chip active={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>Ongelezen</Chip>
+          {cat === 'wargaming' && <Chip active={noGW} onClick={() => setNoGW(!noGW)}>Zonder Warhammer</Chip>}
         </div>
       </div>
       {articles && !list.length && <Empty title="Geen artikelen">Er zijn (nog) geen artikelen die hierbij passen. Vernieuw, of controleer of de bronnen in deze categorie bereikbaar zijn.</Empty>}

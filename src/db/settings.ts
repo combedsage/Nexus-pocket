@@ -9,6 +9,7 @@ export interface Settings {
   maxPerFeed: number;
   useRelay: boolean;
   useMirror: boolean;
+  limitGW: boolean;
   proxyTemplate: string; // bv. https://jouw-worker.workers.dev/?url={url}
   lastUpdate: number;
   summaryProvider: 'local' | 'api';
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maxPerFeed: 40,
   useRelay: true,
   useMirror: true,
+  limitGW: true,
   proxyTemplate: '',
   lastUpdate: 0,
   summaryProvider: 'local',

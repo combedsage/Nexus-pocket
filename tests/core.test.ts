@@ -102,3 +102,12 @@ describe('sources.json', () => {
     expect(new Set(list.map((s) => s.category)).size).toBe(6);
   });
 });
+
+describe('wargaming', () => {
+  it('recognises Bolt Action and Games Workshop', async () => {
+    const { isGamesWorkshop } = await import('../src/db/categories');
+    expect(detectCategory('tech', 'Bolt Action: new Konflikt 47 releases from Warlord Games', 'WW2 28mm miniatures')).toBe('wargaming');
+    expect(isGamesWorkshop('New Space Marine codex for Warhammer 40K')).toBe(true);
+    expect(isGamesWorkshop('Bolt Action US Airborne painting guide')).toBe(false);
+  });
+});
