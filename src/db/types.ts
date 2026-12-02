@@ -11,7 +11,7 @@ export interface Category {
 }
 
 export type SourceStatus = 'unknown' | 'ok' | 'blocked' | 'error' | 'checking';
-export type FetchVia = 'direct' | 'relay' | 'proxy';
+export type FetchVia = 'direct' | 'mirror' | 'relay' | 'proxy';
 
 export interface Source {
   id: string;

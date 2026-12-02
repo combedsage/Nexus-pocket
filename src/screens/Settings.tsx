@@ -5,7 +5,7 @@ import { CATEGORIES, CATEGORY_MAP } from '../db/categories';
 import type { CategoryId, Source } from '../db/types';
 import { setSetting, useSettings, type Settings as S } from '../db/settings';
 import { cleanup, runUpdate, testFeed, updateSource } from '../feeds/engine';
-import { relayAvailable } from '../feeds/fetcher';
+import { mirrorIndex, relayAvailable, type MirrorIndex } from '../feeds/fetcher';
 import { downloadBackup, importDatabase, wipeAll } from '../lib/backup';
 import { bytes, timeAgo } from '../lib/format';
 import { isIOS, isSecure, isStandalone } from '../lib/pwa';
@@ -153,6 +153,7 @@ export function Settings() {
   const { toast } = useApp();
   const p = useProgress();
   const [relay, setRelay] = useState<boolean | null>(null);
+  const [mirror, setMirror] = useState<MirrorIndex | null | undefined>(undefined);
   const [usage, setUsage] = useState<{ usage?: number; quota?: number; persisted?: boolean }>({});
   const [includeArticles, setIncludeArticles] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -160,6 +161,7 @@ export function Settings() {
 
   useEffect(() => {
     relayAvailable(true).then(setRelay);
+    mirrorIndex(true).then(setMirror);
     navigator.storage?.estimate?.().then(async (e) => setUsage({ usage: e.usage, quota: e.quota, persisted: await navigator.storage.persisted?.() }));
   }, []);
 
@@ -206,7 +208,10 @@ export function Settings() {
 
       <SourcesManager />
 
-      <Group title="Ophaalroutes (CORS)" footer={<>Volgorde: <b>direct</b> → <b>lokale relay</b> → <b>eigen proxy</b>. Er is geen verplichte externe proxy. De lokale relay bestaat alleen als je de app vanaf je eigen pc serveert (npm run dev of npm run serve:https). Een eigen proxy is optioneel, bijvoorbeeld een gratis Cloudflare Worker uit de map tools/; gebruik <code>{'{url}'}</code> als plaatshouder.</>}>
+      <Group title="Ophaalroutes (CORS)" footer={<>Volgorde: <b>direct</b> → <b>GitHub-feedspiegel</b> → <b>lokale relay</b> → <b>eigen proxy</b>. De feedspiegel is een geplande GitHub Action die de standaardfeeds ongeveer elk uur ophaalt en naast de app publiceert; GitHub voert geplande taken soms met vertraging uit. Eigen toegevoegde feeds staan niet in de spiegel. Er is geen verplichte externe proxy. De lokale relay bestaat alleen als je de app vanaf je eigen pc serveert (npm run dev of npm run serve:https). Een eigen proxy is optioneel, bijvoorbeeld een gratis Cloudflare Worker uit de map tools/; gebruik <code>{'{url}'}</code> als plaatshouder.</>}>
+        <Row label="GitHub-feedspiegel" sub={mirror === undefined ? 'Controleren…' : mirror ? `${mirror.feeds.filter((f) => f.ok).length}/${mirror.feeds.length} feeds · bijgewerkt ${timeAgo(Date.parse(mirror.generatedAt))}` : 'Niet beschikbaar op deze herkomst'}>
+          <Toggle on={s.useMirror} onChange={(v) => set('useMirror', v)} />
+        </Row>
         <Row label="Lokale relay" sub={relay === null ? 'Controleren…' : relay ? 'Gevonden op deze server ✓' : 'Niet beschikbaar op deze herkomst'}>
           <Toggle on={s.useRelay} onChange={(v) => set('useRelay', v)} />
         </Row>

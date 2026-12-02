@@ -8,6 +8,7 @@ export interface Settings {
   retentionDays: number;
   maxPerFeed: number;
   useRelay: boolean;
+  useMirror: boolean;
   proxyTemplate: string; // bv. https://jouw-worker.workers.dev/?url={url}
   lastUpdate: number;
   summaryProvider: 'local' | 'api';
@@ -24,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   retentionDays: 30,
   maxPerFeed: 40,
   useRelay: true,
+  useMirror: true,
   proxyTemplate: '',
   lastUpdate: 0,
   summaryProvider: 'local',

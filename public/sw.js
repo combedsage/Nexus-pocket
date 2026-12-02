@@ -31,7 +31,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
 
-  if (sameOrigin && url.pathname.includes('/api/')) return; // relay: altijd netwerk
+  if (sameOrigin && (url.pathname.includes('/api/') || url.pathname.includes('/feeds/'))) return; // relay en feedspiegel: altijd netwerk
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {

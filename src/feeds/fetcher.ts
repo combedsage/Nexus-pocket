@@ -18,6 +18,25 @@ export async function relayAvailable(force = false): Promise<boolean> {
   return relayState.ok;
 }
 
+export interface MirrorIndex { generatedAt: string; feeds: { id: string; url: string; file?: string; ok: boolean; error?: string }[] }
+let mirrorState: { index: MirrorIndex | null; checkedAt: number } | null = null;
+
+/** Laadt de index van de GitHub-feedspiegel (./feeds/index.json), als die naast de app staat. */
+export async function mirrorIndex(force = false): Promise<MirrorIndex | null> {
+  if (!force && mirrorState && Date.now() - mirrorState.checkedAt < 5 * 60_000) return mirrorState.index;
+  try {
+    const r = await withTimeout(fetch('./feeds/index.json', { cache: 'no-store' }), 4000);
+    const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? ((await r.json()) as MirrorIndex) : null;
+    mirrorState = { index: j && Array.isArray(j.feeds) ? j : null, checkedAt: Date.now() };
+  } catch { mirrorState = { index: null, checkedAt: Date.now() }; }
+  return mirrorState.index;
+}
+
+async function mirrorFile(url: string): Promise<string | undefined> {
+  const idx = await mirrorIndex();
+  return idx?.feeds.find((f) => f.url === url && f.ok && f.file)?.file;
+}
+
 function withTimeout<T>(p: Promise<T>, ms: number, ctrl?: AbortController): Promise<T> {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => { ctrl?.abort(); reject(new FetchError('Time-out', 'timeout')); }, ms);
@@ -27,7 +46,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, ctrl?: AbortController): Prom
 
 export interface FetchResult { text: string; via: FetchVia; notModified?: boolean; etag?: string; lastModified?: string }
 
-async function attempt(url: string, via: FetchVia, opts: { proxyTemplate: string; etag?: string; lastModified?: string }): Promise<FetchResult> {
+async function attempt(url: string, via: FetchVia, opts: { proxyTemplate: string; etag?: string; lastModified?: string; mirrorFile?: string }): Promise<FetchResult> {
   const ctrl = new AbortController();
   let target = url;
   const headers: Record<string, string> = {};
@@ -37,6 +56,7 @@ async function attempt(url: string, via: FetchVia, opts: { proxyTemplate: string
     if (opts.lastModified) headers['x-if-modified-since'] = opts.lastModified;
   }
   if (via === 'proxy') target = opts.proxyTemplate.replace('{url}', encodeURIComponent(url));
+  if (via === 'mirror') target = './feeds/' + opts.mirrorFile;
   let res: Response;
   try {
     // Direct: geen extra headers, zodat er geen CORS-preflight nodig is.
@@ -52,18 +72,20 @@ async function attempt(url: string, via: FetchVia, opts: { proxyTemplate: string
 }
 
 /**
- * Haalt een URL op. Volgorde: voorkeursroute van de bron → direct → lokale relay → eigen proxy.
- * Er is GEEN verplichte externe proxy; relay en proxy zijn optioneel.
+ * Haalt een URL op. Volgorde: voorkeursroute van de bron → direct → GitHub-feedspiegel → lokale relay → eigen proxy.
+ * Er is GEEN verplichte externe proxy; spiegel, relay en proxy zijn optioneel.
  */
 export async function fetchText(url: string, prefer?: FetchVia, cond?: { etag?: string; lastModified?: string }): Promise<FetchResult> {
   const s = await getSettings();
   const routes: FetchVia[] = ['direct'];
+  const mFile = s.useMirror ? await mirrorFile(url) : undefined;
+  if (mFile) routes.push('mirror');
   if (s.useRelay && (await relayAvailable())) routes.push('relay');
   if (s.proxyTemplate.includes('{url}')) routes.push('proxy');
   if (prefer && routes.includes(prefer)) routes.sort((a, b) => (a === prefer ? -1 : b === prefer ? 1 : 0));
   let last: unknown;
   for (const via of routes) {
-    try { return await attempt(url, via, { proxyTemplate: s.proxyTemplate, ...(via === 'relay' ? cond : {}) }); }
+    try { return await attempt(url, via, { proxyTemplate: s.proxyTemplate, mirrorFile: mFile, ...(via === 'relay' ? cond : {}) }); }
     catch (e) {
       last = e;
       if (e instanceof FetchError && e.kind === 'offline') throw e;
