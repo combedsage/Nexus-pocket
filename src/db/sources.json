@@ -168,36 +168,12 @@
   "site": "belloflostsouls.net"
  },
  {
-  "id": "spikeybits",
-  "name": "Spikey Bits",
-  "url": "https://spikeybits.com/feed",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "spikeybits.com"
- },
- {
   "id": "ontabletop",
   "name": "OnTableTop",
   "url": "https://www.ontabletop.com/feed/",
   "category": "wargaming",
   "lang": "en",
   "site": "ontabletop.com"
- },
- {
-  "id": "taleofpainters",
-  "name": "Tale of Painters",
-  "url": "https://www.tale-of-painters.com/feeds/posts/default",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "tale-of-painters.com"
- },
- {
-  "id": "frontlinegaming",
-  "name": "Frontline Gaming",
-  "url": "https://www.frontlinegaming.org/feed/",
-  "category": "wargaming",
-  "lang": "en",
-  "site": "frontlinegaming.org"
  },
  {
   "id": "rps",
@@ -286,5 +262,117 @@
   "category": "discoveries",
   "lang": "nl",
   "site": "scientias.nl"
+ },
+ {
+  "id": "warlord-news",
+  "name": "Warlord Games (Bolt Action)",
+  "url": "https://store.warlordgames.com/blogs/news.atom",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "warlordgames.com"
+ },
+ {
+  "id": "warlord-wp",
+  "name": "Warlord Games",
+  "url": "https://www.warlordgames.com/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "warlordgames.com"
+ },
+ {
+  "id": "ontabletop-boltaction",
+  "name": "OnTableTop · Bolt Action",
+  "url": "https://www.ontabletop.com/tag/bolt-action/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "ontabletop.com"
+ },
+ {
+  "id": "wargames-illustrated",
+  "name": "Wargames Illustrated",
+  "url": "https://www.wargamesillustrated.net/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "wargamesillustrated.net"
+ },
+ {
+  "id": "breakthrough-assault",
+  "name": "Breakthrough Assault",
+  "url": "https://breakthroughassault.co.uk/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "breakthroughassault.co.uk"
+ },
+ {
+  "id": "toofatlardies",
+  "name": "Too Fat Lardies",
+  "url": "https://toofatlardies.co.uk/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "toofatlardies.co.uk"
+ },
+ {
+  "id": "wargames-atlantic",
+  "name": "Wargames Atlantic",
+  "url": "https://wargamesatlantic.com/blogs/news.atom",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "wargamesatlantic.com"
+ },
+ {
+  "id": "wargames-news-terrain",
+  "name": "Wargames News and Terrain",
+  "url": "https://wargamesnewsandterrain.blogspot.com/feeds/posts/default",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "blogspot.com"
+ },
+ {
+  "id": "massive-voodoo",
+  "name": "Massive Voodoo (verven)",
+  "url": "https://massivevoodoo.blogspot.com/feeds/posts/default",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "massivevoodoo.blogspot.com"
+ },
+ {
+  "id": "goonhammer-historicals",
+  "name": "Goonhammer · Historicals",
+  "url": "https://www.goonhammer.com/category/historicals/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "goonhammer.com"
+ },
+ {
+  "id": "goonhammer-historical",
+  "name": "Goonhammer · Historical",
+  "url": "https://www.goonhammer.com/category/historical/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "goonhammer.com"
+ },
+ {
+  "id": "goonhammer-painting",
+  "name": "Goonhammer · Painting",
+  "url": "https://www.goonhammer.com/category/painting/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "goonhammer.com"
+ },
+ {
+  "id": "bols-historical",
+  "name": "Bell of Lost Souls · Historical",
+  "url": "https://www.belloflostsouls.net/category/historical/feed",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "belloflostsouls.net"
+ },
+ {
+  "id": "tabletop-gaming-mag",
+  "name": "Tabletop Gaming Magazine",
+  "url": "https://www.tabletopgaming.co.uk/feed/",
+  "category": "wargaming",
+  "lang": "en",
+  "site": "tabletopgaming.co.uk"
  }
 ]
