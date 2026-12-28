@@ -37,6 +37,8 @@ main .bar.l{background:var(--line)}main .bar.l i{background:var(--mark)}
 .form{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.wide{grid-column:1/-1}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;background:var(--soft);border-radius:10px;font-weight:500;cursor:pointer}
 .chips label:has(:checked){background:var(--field);color:#fff}
+.pick{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;padding:8px 16px;background:var(--soft);font-weight:600;font-size:16px;cursor:pointer;position:relative}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;height:100%;margin:0}.pick:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.dish{display:block;width:100%;height:clamp(220px,46vw,420px);object-fit:cover;border-radius:14px}.thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:var(--soft)}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
 .say{background:var(--butter);color:#2c2003;border-radius:4px 18px 18px 18px;padding:16px 18px;display:grid;gap:10px}.say button{background:#2c2003;color:#fff}
 ul.l{list-style:none;margin:0;padding:0}ul.l>li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}ul.l>li>.g{flex:1}
@@ -314,7 +316,7 @@ function fig(id,stat){const e=E(id),N=8,fr=[];for(let i=0;i<=N;i++){const t=(1-M
  return`<svg class="fig" viewBox="0 -22 200 156" role="img" aria-label="Voorbeeld: ${esc(e.n)}"><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${pl('a2','b')}${pl('l2','b')}<g stroke-width="3"><path class="p" d="M8 131H192${pr}"/></g><g stroke-width="13">${pl('t','f')}</g>${pl('l1','f')}${pl('a1','f')}<g stroke-width="4">${bnd}${dbb}</g></g><circle class="h" r="9.5" cx="${base.h[0]}" cy="${base.h[1]}">${an('cx',j=>j.h[0].toFixed(1))}${an('cy',j=>j.h[1].toFixed(1))}</circle></svg>`}
 
 /* ---------- staat en opslag ---------- */
-const S={ready:false,err:'',late:false,profile:null,days:{},chat:[],recipes:{},local:false};let ui={sel:null,dlg:null,run:null,swap:{},rv:null,rd:null,rs:0,rq:''},store=null,sample=null,photo=false,busy=null,file=null;
+const S={ready:false,err:'',late:false,profile:null,days:{},chat:[],recipes:{},local:false};let assets=null,upl='';let ui={sel:null,dlg:null,run:null,swap:{},rv:null,rd:null,rs:0,rq:''},store=null,sample=null,photo=false,busy=null,file=null;
 try{Object.assign(ui.swap,JSON.parse(localStorage.tc_swap||'{}'));ui.run=JSON.parse(localStorage.tc_run||'null')}catch{}
 const keepRun=()=>{try{localStorage.tc_run=JSON.stringify(ui.run);localStorage.tc_swap=JSON.stringify(ui.swap)}catch{}};
 const deep=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?deep(o[k]||{},b[k]):b[k];return o};
@@ -327,13 +329,14 @@ async function boot(){
   const push=()=>{S.profile=L.profile||null;S.chat=L.chat?.msgs||[];S.days=L.days||{};S.recipes=L.recipes||{};S.ready=true;draw()};
   store={async merge(k,p){if(k.startsWith('day/')){L.days??={};const d=k.slice(4);L.days[d]=deep(L.days[d]||{},p)}else if(k.startsWith('rec/')){L.recipes??={};L.recipes[k.slice(4)]=deep(L.recipes[k.slice(4)]||{},p)}else L[k]=deep(L[k]||{},p);localStorage.tc_data=JSON.stringify(L);push()},async del(k){delete L.recipes[k.slice(4)];localStorage.tc_data=JSON.stringify(L);push()},async wipe(){L={};localStorage.removeItem('tc_data');push()}};push();return}
  const timer=setTimeout(()=>{S.late=true;draw()},10000);
+ claude.use('assets').then(a=>{assets=a;if(S.ready&&view()==='kookboek')draw()}).catch(()=>{});
  claude.use('sample').then(async s=>{sample=s;if(s)photo=!!(await s.limits().catch(()=>null))?.images;draw()});
  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user?await user.id():null;
  if(!id){clearTimeout(timer);S.err='Je gegevens zijn hier niet bereikbaar. Open deze pagina op claude.ai of in de Claude-app en log in met je eigen account.';draw();return}
  const root='data/users/'+id,ref=k=>k.startsWith('day/')?db.doc(root+'/lists/days/'+k.slice(4)):k.startsWith('rec/')?db.doc(root+'/lists/recipes/'+k.slice(4)):db.doc(root+'/'+k);
  store={merge:(k,p)=>chain(k,async()=>{try{await ref(k).update(p)}catch(e){if(e.code!=='invalid_argument')throw e;const s=await ref(k).get();if(s.exists)throw e;await ref(k).set(p)}}),
   del:k=>chain(k,()=>ref(k).delete()),
-  async wipe(){for(const i of Object.keys(S.recipes))await ref('rec/'+i).delete();for(const d of Object.keys(S.days))await ref('day/'+d).delete();await ref('chat').delete();await ref('profile').delete()}};
+  async wipe(){const im=recs().map(imgOf).filter(Boolean);for(const i of Object.keys(S.recipes))await ref('rec/'+i).delete();if(assets)for(const i of im)await assets.delete(i);for(const d of Object.keys(S.days))await ref('day/'+d).delete();await ref('chat').delete();await ref('profile').delete()}};
  let gotP=false,gotD=false;const fail=()=>{clearTimeout(timer);S.err='De verbinding met je gegevens is verbroken. Sluit de pagina en open hem opnieuw.';draw()};
  const step=()=>{if(gotP&&gotD){S.ready=true;S.late=false;clearTimeout(timer)}draw()};
  ref('profile').onSnapshot(s=>{if(!s.exists&&s.metadata.fromCache)return;S.profile=s.exists?s.data():null;gotP=true;step()},fail);
@@ -394,6 +397,14 @@ function advice(){const p=S.profile,pl=plan(),t=today(),y=add(t,-1),r=[],hour=ne
 /* ---------- kookboek ---------- */
 const recs=()=>Object.entries(S.recipes).map(([id,x])=>({id,...x})).sort((a,b)=>a.name.localeCompare(b.name,'nl'));
 const per=(x,n=x.serv||1)=>{const o={g:sum(x.ings,'g')/n,v:fibSum(x.ings)/n};for(const k of['kcal','p','c','f'])o[k]=sum(x.ings,k)/n;return o};
+const imgOf=x=>/^[\w-]{8,64}$/.test(x?.img||'')?x.img:'';
+/* pas echt weggooien als ongedaan maken niet meer kan en geen recept de foto nog gebruikt */
+const dropImg=i=>{if(i&&assets)setTimeout(()=>{if(!recs().some(x=>x.img===i))assets.delete(i).catch(()=>{})},15000)};
+async function shrink(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),q=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*q);c.height=Math.round(b.height*q);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close?.();return new Promise((ok,no)=>c.toBlob(z=>z?ok(z):no({code:'image_rejected'}),'image/jpeg',.82))}
+async function dishPhoto(f,id){if(upl)return;const old=imgOf(S.recipes[id]);upl=id;paint();let blob,up;
+ try{blob=await shrink(f)}catch{upl='';paint();return toast('Deze foto kan ik niet lezen. Kies een JPG- of PNG-foto.')}
+ try{up=await assets.upload(blob);if(!S.recipes[id])throw{code:'gone'};await store.merge('rec/'+id,{img:up.id});S.recipes={...S.recipes,[id]:{...S.recipes[id],img:up.id}};upl='';draw();toast('Foto bewaard.');dropImg(old)}
+ catch(e){upl='';draw();if(up)assets.delete(up.id).catch(()=>{});if(e?.code!=='gone')toast(e?.code==='quota_or_state'?'Niet bewaard: de opslag voor foto\'s is vol. Verwijder eerst een andere foto.':'De foto is niet bewaard. Probeer het opnieuw.')}}
 const recPick=x=>{const o=per(x),k=100/(o.g||100);return{n:x.name,k:o.kcal*k,p:o.p*k,c:o.c*k,f:o.f*k,v:o.v*k,g:o.g||100,u:'portie',rec:1}};
 const macT=o=>`${nf(o.kcal)} kcal, ${nf(o.p)} g eiwit, ${nf(o.c)} g koolhydraten, ${nf(o.f)} g vet, ${nf(o.v)} g vezels`;
 const stepsOf=t=>String(t||'').split(/\n+/).map(l=>l.trim().replace(/^(\d+[.)]|[-•])\s+/,'')).filter(Boolean);
@@ -404,12 +415,12 @@ function book(){const v=ui.rv,x=v&&v!=='edit'?S.recipes[v]:null;
   <section class="sec stackv"><h2>Ingrediënten</h2>${d.ings.length?`<ul class="l">${d.ings.map((i,n)=>`<li><span class="g">${esc(i.n)}<br><span class="mut sm" id="rk${n}">${nf(i.kcal)} kcal</span></span>${i.g?`<input id="ri-${n}" data-ri="${n}" inputmode="decimal" autocomplete="off" aria-label="Gram ${esc(i.n)}" value="${ni(i.g)}" style="width:84px;flex:none"><span class="sm">g</span>`:''}<button type="button" data-a="ridel" data-v="${n}" aria-label="${esc(i.n)} verwijderen">Weg</button></li>`).join('')}</ul>`:'<p class="mut">Voeg de ingrediënten toe voor het hele recept, dus voor alle porties samen.</p>'}<div><button type="button" data-a="riadd">Ingrediënt toevoegen</button></div>${d.ings.length?`<p><b>Per portie:</b> <span id="rsum">${macT(o)}</span></p>`:''}</section>
   <section class="sec stackv"><label for="r-steps">Bereiding <small>(elke stap op een nieuwe regel, mag leeg)</small><textarea id="r-steps" data-r="steps" rows="7" maxlength="8000">${esc(d.steps)}</textarea></label><p id="rerr" role="alert" style="color:light-dark(#b3261e,#ffb4a8);font-weight:600"></p><div><button class="go">Recept opslaan</button></div></section></form>`]}
  if(x){const n=ui.rs||x.serv,o=per(x),q=n/x.serv,st=stepsOf(x.steps);return[`<div class="hero h2c"><div class="stackv"><div><button ${hb} data-a="recback">‹ Kookboek</button></div><h1>${esc(x.name)}</h1><p>${x.time?nf(x.time)+' minuten, ':''}${nf(x.serv)} ${x.serv===1?'portie':'porties'}</p></div><div><div class="big">${nf(o.kcal)}</div><p>kcal per portie</p><p class="mut">${nf(o.p)} g eiwit, ${nf(o.c)} g koolhydraten, ${nf(o.f)} g vet, ${nf(o.v)} g vezels</p></div></div>`,
-  `<div class="sec row"><button class="go" data-a="eat" data-v="${esc(x.id||v)}">In eetdagboek zetten</button><button data-a="recedit">Aanpassen</button><button data-a="recdel">Verwijderen</button></div>
+  `<div class="sec row"><button class="go" data-a="eat" data-v="${esc(x.id||v)}">In eetdagboek zetten</button><button data-a="recedit">Aanpassen</button>${assets?(upl===v?'<span role="status">Foto wordt bewaard…</span>':`<label class="pick" for="rfoto">${imgOf(x)?'Andere foto':'Foto toevoegen'}<input type="file" id="rfoto" accept="image/jpeg,image/png,image/webp"></label>${imgOf(x)?'<button data-a="imgdel">Foto weghalen</button>':''}`):''}<button data-a="recdel">Recept verwijderen</button></div>${imgOf(x)?`<div style="padding-top:26px"><img class="dish" src="/_blob/${imgOf(x)}" alt="Foto van ${esc(x.name)}"></div>`:''}
   <div class="two"><section class="sec stackv"><div class="row sp"><h2>Ingrediënten</h2><div class="row"><button data-a="serv" data-v="-1" aria-label="Minder porties" ${n<=1?'disabled':''}>−</button><b class="n">${nf(n)} ${n===1?'portie':'porties'}</b><button data-a="serv" data-v="1" aria-label="Meer porties">+</button></div></div><ul class="l">${x.ings.map(i=>`<li><span class="g">${esc(i.n)}</span><span class="n">${i.g?nf(i.g*q,i.g*q<10?1:0)+' g':''}</span></li>`).join('')}</ul></section>
   <section class="sec stackv"><h2>Bereiding</h2>${st.length?`<ol style="margin:0;padding-left:24px;display:grid;gap:12px">${st.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:'<p class="mut">Nog geen stappen ingevuld.</p>'}</section></div>`]}
  const l=recs();return[`<div class="hero"><h1>Kookboek</h1><div class="row"><button class="go" data-a="rai">Recept plakken of fotograferen</button><button ${hb} data-a="recnew">Zelf invullen</button></div></div>`,
   `<section class="sec stackv">${l.length?`${l.length>5?`<label for="rq">Zoek op naam of ingrediënt<input id="rq" type="search" autocomplete="off" value="${esc(ui.rq)}"></label>`:''}<ul class="l" id="rlist">${rlist()}</ul>`:'<h2>Nog geen recepten</h2><p>Plak een recept van een website, maak een foto van een kookboek of laat er een bedenken dat past bij je budget. Je ziet dan meteen de calorieën per portie.</p>'}</section>`]}
-const rlist=()=>{const w=ui.rq.toLowerCase().split(/\s+/),l=recs().filter(x=>w.every(k=>(x.name+' '+x.ings.map(i=>i.n).join(' ')).toLowerCase().includes(k)));return l.map(x=>{const o=per(x);return`<li><button class="item" data-a="rec" data-v="${esc(x.id)}"><span><b>${esc(x.name)}</b><br><span class="mut sm">${nf(o.p)} g eiwit, ${nf(o.v)} g vezels${x.time?', '+nf(x.time)+' min':''}</span></span><span class="n">${nf(o.kcal)} kcal</span></button></li>`}).join('')||'<li>Geen recept gevonden.</li>'};
+const rlist=()=>{const w=ui.rq.toLowerCase().split(/\s+/),l=recs().filter(x=>w.every(k=>(x.name+' '+x.ings.map(i=>i.n).join(' ')).toLowerCase().includes(k)));return l.map(x=>{const o=per(x);return`<li><button class="item" data-a="rec" data-v="${esc(x.id)}">${imgOf(x)?`<img class="thumb" src="/_blob/${imgOf(x)}" alt="" loading="lazy">`:''}<span style="flex:1"><b>${esc(x.name)}</b><br><span class="mut sm">${nf(o.p)} g eiwit, ${nf(o.v)} g vezels${x.time?', '+nf(x.time)+' min':''}</span></span><span class="n">${nf(o.kcal)} kcal</span></button></li>`}).join('')||'<li>Geen recept gevonden.</li>'};
 const sub=()=>{document.activeElement?.blur?.();$('#main').innerHTML='';paint();scrollTo(0,0)};
 async function aiRecipe(){const x=ui.dlg,txt=$('#rtxt').value.trim(),say=m=>{if(ui.dlg===x&&$('#aimsg'))$('#aimsg').textContent=m};x.txt=txt;if(!txt&&!file)return say('Plak een recept'+(photo?', kies een foto':'')+' of beschrijf wat je wilt maken.');if(/^https?:\/\/\S+$/.test(txt)&&!file)return say('Ik kan geen links openen. Kopieer de tekst van het recept en plak die hier.');
  const ctl=new AbortController,b=document.querySelector('[data-a=raigo]');busy={ai:1,ctl};b.disabled=true;$('#aistop').hidden=false;say('Je recept wordt gemaakt. Dit kan een minuut duren…');
@@ -467,7 +478,9 @@ function paint(){wait=false;const keep=[...$('#main').querySelectorAll('input,te
  $('#nav div').innerHTML=Object.entries(VIEWS).map(([k,[n,d]])=>`<a href="#${k}" ${k===(v==='kookboek'?'eten':v)?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('');
  if(v==='voortgang')charts()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(wait)draw()},150));
-$('#main').addEventListener('input',e=>{const t=e.target,d=ui.rd;if(t.id==='rq'){ui.rq=t.value;$('#rlist').innerHTML=rlist();return}
+document.addEventListener('error',e=>{if(e.target.matches?.('.dish,.thumb'))e.target.style.display='none'},true);
+$('#main').addEventListener('change',e=>{if(e.target.id==='rfoto'){const f=e.target.files[0];e.target.blur();if(f)dishPhoto(f,ui.rv)}});
+$('#main').addEventListener('input',e=>{const t=e.target,d=ui.rd;if(t.type==='file')return;if(t.id==='rq'){ui.rq=t.value;$('#rlist').innerHTML=rlist();return}
  if(t.closest('#rform')&&d){if(t.dataset.r)d[t.dataset.r]=t.value;else if(t.dataset.ri){const i=d.ings[t.dataset.ri],g=num(t.value);i.b??={g:i.g,kcal:i.kcal,p:i.p,c:i.c,f:i.f,v:i.v||0};const q=g/i.b.g;i.g=g;i.kcal=Math.round(i.b.kcal*q);for(const m of['p','c','f','v'])i[m]=+(i.b[m]*q).toFixed(1);$('#rk'+t.dataset.ri).textContent=nf(i.kcal)+' kcal'}if($('#rsum'))$('#rsum').textContent=macT(per(d,Math.max(1,num(d.serv))));return}
  t.dataset.dirty=1});
 
@@ -552,7 +565,8 @@ const A={
 book(){ui.rv=ui.rd?'edit':null;go('kookboek')},rai:()=>openD({t:'rai'}),raigo:()=>aiRecipe(),torec:v=>openD({t:'rai',txt:S.chat[+v]?.c||''}),
 rec(v){ui.rv=v;ui.rs=0;sub()},recback(){const d=ui.rd;if(ui.rv==='edit'){ui.rd=null;ui.rv=d?.id||null;if(d&&(d.name||d.ings.length)){sub();return toast('Wijzigingen niet opgeslagen.',()=>{ui.rd=d;ui.rv='edit';view()==='kookboek'?sub():go('kookboek')})}}else ui.rv=null;sub()},
 recnew(){ui.rd={name:'',serv:2,time:'',ings:[],steps:''};ui.rv='edit';sub()},recedit(){const x=S.recipes[ui.rv];if(x){ui.rd={time:'',steps:'',...JSON.parse(JSON.stringify(x)),id:ui.rv};ui.rv='edit';sub()}},
-recdel(){const id=ui.rv,x=S.recipes[id];if(!x)return;ui.rv=null;store.del('rec/'+id).then(()=>toast(x.name+' verwijderd.',()=>save('rec/'+id,JSON.parse(JSON.stringify(x))))).catch(e=>{try{oops(e)}catch{}});sub()},
+recdel(){const id=ui.rv,x=S.recipes[id];if(!x)return;ui.rv=null;store.del('rec/'+id).then(()=>{toast(x.name+' verwijderd.',()=>save('rec/'+id,JSON.parse(JSON.stringify(x))));dropImg(imgOf(x))}).catch(e=>{try{oops(e)}catch{}});sub()},
+imgdel(){const id=ui.rv,i=imgOf(S.recipes[id]);if(i)save('rec/'+id,{img:''}).then(()=>{toast('Foto weggehaald.',()=>save('rec/'+id,{img:i}));dropImg(i)}).catch(()=>{})},
 serv(v){const x=S.recipes[ui.rv];if(x){ui.rs=clamp((ui.rs||x.serv)+ +v,1,50);paint()}},
 eat(v){const x=S.recipes[v];if(!x)return;openD({t:'add',tab:'zoek',m:mealNow(),d:today(),pick:recPick(x)})},
 riadd:()=>openD({t:'add',tab:'zoek',m:'t',rec:1}),ridel(v){ui.rd.ings.splice(+v,1);paint()},
@@ -585,7 +599,7 @@ D.addEventListener('input',e=>{const k=e.target.dataset.aig;if(k!=null){const l=
 D.addEventListener('change',e=>{if(e.target.id==='aifoto')file=e.target.files[0]||null});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='chatform')return ask($('#chatbox').value);
  if(e.target.id==='rform'){const d=ui.rd,sv=Math.round(num(d.serv)),ings=d.ings.filter(i=>i.g>0||!i.b).map(({b,...i})=>i),m=!d.name.trim()?'Geef je recept een naam.':sv<1||sv>50?'Vul het aantal porties in (1 tot 50).':!ings.length?'Voeg minstens één ingrediënt toe.':'';if(m){$('#rerr').textContent=m;return}
-  const id=d.id||uid(),x={name:d.name.trim(),serv:sv,time:clamp(Math.round(num(d.time)),0,1440),ings,steps:d.steps.trim(),t:Date.now()};document.activeElement?.blur();save('rec/'+id,x).then(()=>{ui.rd=null;S.recipes[id]=x;ui.rv=id;ui.rs=0;sub();toast('Recept opgeslagen.')}).catch(()=>{});return}if(e.target.id!=='pform')return;
+  const id=d.id||uid(),x={name:d.name.trim(),serv:sv,time:clamp(Math.round(num(d.time)),0,1440),ings,steps:d.steps.trim(),t:Date.now()};document.activeElement?.blur();save('rec/'+id,x).then(()=>{ui.rd=null;S.recipes={...S.recipes,[id]:{...S.recipes[id],...x}};ui.rv=id;ui.rs=0;sub();toast('Recept opgeslagen.')}).catch(()=>{});return}if(e.target.id!=='pform')return;
  const g=i=>$('#'+i).value,all=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value),y=new Date().getFullYear(),old=S.profile;
  const p={sex:g('sex'),born:Math.round(num(g('born'))),height:num(g('height')),weight:num(g('weight')),goal:num(g('goal')),pace:+g('pace'),act:+g('act'),care:$('#care').checked,days:all('days').map(Number),mins:+g('mins'),level:+g('level'),gear:all('gear'),avoid:all('avoid'),food:g('food').trim()};
  if(p.height>0&&p.height<3)p.height*=100;
